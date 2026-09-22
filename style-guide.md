@@ -419,6 +419,13 @@ python3 scripts/review/run_gate.py content/YYYY-MM-DD-slug
   3. `metadata.status == "final"`
   4. `gate_result.json` 属于本篇（不是从别的目录拷来的）
   **不提供 `--force` 之类的绕过开关**：8/24 事故的根因不是"没有规则"，而是"规则没有拦截动作"；开一个口子等于把同一个问题重新造一遍，正确路径必须是最短的路径。
+
+  **⚠️ 验证卡口用 `--dry-run`，不要直接跑 `--dir`**：
+  ```bash
+  python3 scripts/publish/wechat_push.py --dir content/<slug> --dry-run
+  ```
+  卡口通过后立即退出，**不发任何网络请求、不产生草稿**。
+  这个开关是拿一次真实教训换来的：当时想验证"卡口会不会拦住"，直接跑了 `--dir`，结果卡口放行、脚本继续往上推了一份草稿 —— **验证门禁的动作本身不该有副作用**。
 - **Step 8 数据回流（新增 · 此前缺口最大）**：群发后 **3-7 天**（数据稳定后，当天抄会严重低估），从公众号后台「内容分析」抄录该期阅读/点赞/在看/分享/收藏/评论。
   ```bash
   python3 scripts/collect/log_stats.py --init          # 新文章产生后跑一次，生成骨架行
