@@ -6,18 +6,24 @@ config/
 .learnings/
 
 # 含真实公众号 ID / appid / 出口 IP 的文件（public 仓库严禁泄露）
+# ⚠️ README.md 已于 2026-09-22 改为公开脱敏版（无 ID / 无凭据 / 无 IP），
+#    故从本清单移除；本地人用指南已并入 agent.md。改 README 前请先读 docs/README.md 的去敏要求。
 agent.md
-README.md
-工作流文档-v3.0.md
+诊断报告-*.md
+修复报告-*.md
 SKILL_EVAL_kangarooking.md
 scripts/
 main.sh
+
+# 历史归档（含去敏前的旧文档与嵌套 clone 残留，整体不提交）
+archive/
 
 # 未发布内容 / 大体积生成物 / 缓存
 data/
 content/
 generated-images/
 output/
+outputs/
 
 # 历史卡片项目（非核心工作流，且可能含项目细节）
 social-card-*/
