@@ -322,20 +322,28 @@ python3 scripts/review/run_gate.py content/YYYY-MM-DD-slug
 | 目录白名单 | 符合 §9 产物契约 | advisory |
 | 外层 section 仅 1 个 | v2.1 版式偏好 | advisory |
 | status = final | 推送就绪条件 | advisory |
+| 外部依赖指纹 | `check_prose.py` 未被改动（见下） | advisory |
+
+**外部依赖指纹（2026-09-22 新增）**：`run_gate` 的 prose 检查依赖项目外的
+`~/.workbuddy/skills/human-writing/scripts/check_prose.py`。缺文件时 gate 会正确报「无法判定」，
+但**文件在、规则却被 skill 更新覆盖或改松时，gate 检测不出来，会照样报全绿** —— 那是静默失效。
+因此 `run_gate.py` 里记了已知 sha256（`CHECK_PROSE_SHA`），漂移即报警；
+`gate_result.json` 的 `deps` 字段也留痕，即使规则被改也能从历史记录里查出是哪天变的。
+**确认变化无误后，显式更新该常量** —— 让规则变化被接受，而不是被掩盖。
 
 **三态设计（`pass` / `fail` / `skip`）**：**「无法判定」不等于「失败」**。老目录 metadata 里没有 `bucket` 字段时，字数核对记 `⏭️ skip`，不计入失败。把核不了的说成失败会产生假阳性，而假阳性比漏检更快地摧毁对 gate 的信任。
 
-**契约不追溯**：`metadata` 必填字段与 `angle.md` 六块是 `2026-09-22` 生效的产物契约，早于此日期的目录降级为 advisory，不追溯。内容质量项（prose / 标点 / HTML / 字数 / digest / section / first_p / cover）**任何年代一视同仁** —— 降级它们等于放过真问题。
+**契约不追溯**：`metadata` 必填字段与 `angle.md` 六块是 `2026-09-22` 生效的产物契约，早于此日期的目录降级为 advisory，不追溯。`title ≤15 字` 同理**直接 skip** —— 稿子已定稿发布，标题不可追改，硬报失败只会训练人无视红色。内容质量项（prose / 标点 / HTML / 字数 / digest / section / first_p / cover）**任何年代一视同仁** —— 降级它们等于放过真问题。
 
-**自测**：`python3 scripts/review/test_run_gate.py`（25 个负向用例，证明每个 hard 项都能真正触发）。**一个从未触发过的检查等于没有检查**；改动 `run_gate.py` 后必须重跑自测。
+**自测**：`python3 scripts/review/test_run_gate.py`（**27 个**负向用例，证明每个 hard 项都能真正触发）。**一个从未触发过的检查等于没有检查**；改动 `run_gate.py` 后必须重跑自测。
 
 **为什么必须留痕**：2026-08-24 那篇有 3 处 check_prose 明确可抓的翻案句却推了出去（立规 13 天后、期间 6 篇全合规）。在无留痕状态下，**"跑了没修"与"压根没跑"无法区分**，也就无法归因、无法改进。`gate.log` 把 gate 从「一次性动作」变成「可审计产物」。
 
-**实测基线（2026-09-22 首次全量回扫 83 篇）**：
-- 9 月起 13 篇 → 通过 **12**，唯一失败是在产中的 qwen 篇（待补 `pillar`/`status`）
-- 8 月起 18 篇 → 通过 **16**，失败 2 篇为真实字数越界
-- 全量 83 篇 → 通过 34，失败集中在 `prose`（35）与 `punctuation`（27），**均为 5-7 月立规前存量**
-- 结论：**立规后内容质量项是稳的；欠账全在产物契约的元数据上**
+**实测基线（2026-09-22）**：
+- 9 月起 13 篇 → 存量 `pillar`/`status` 回填后 **13/13 全过**
+- 8 月起 18 篇 → 16 通过，失败 2 篇为真实字数越界
+- 全量 83 篇 → 失败集中在 `prose`（35）与 `punctuation`（27），**均为 5-7 月立规前存量**
+- 结论：**立规后内容质量项是稳的。⚠️ 但不要用全量红字判断"质量崩了" —— 那些是历史噪音，契约项已按生效日降级**
 
 ### 6.2 check_prose 单跑（查细节用）
 
@@ -411,8 +419,20 @@ python3 scripts/review/run_gate.py content/YYYY-MM-DD-slug
   3. `metadata.status == "final"`
   4. `gate_result.json` 属于本篇（不是从别的目录拷来的）
   **不提供 `--force` 之类的绕过开关**：8/24 事故的根因不是"没有规则"，而是"规则没有拦截动作"；开一个口子等于把同一个问题重新造一遍，正确路径必须是最短的路径。
-- **Step 8 数据回流（新增 · 此前缺口最大）**：群发后 1-3 天，用户从公众号后台导出该期阅读量/分享/在看/涨粉（截图或手抄均可），我落盘为 `data/analytics/` 周记录并与 `bucket`/`pillar`/`title_type`/`score` 关联；评论巡查按四级判定（事实/逻辑/品牌/读者反驳）。
+- **Step 8 数据回流（新增 · 此前缺口最大）**：群发后 **3-7 天**（数据稳定后，当天抄会严重低估），从公众号后台「内容分析」抄录该期阅读/点赞/在看/分享/收藏/评论。
+  ```bash
+  python3 scripts/collect/log_stats.py --init          # 新文章产生后跑一次，生成骨架行
+  python3 scripts/collect/log_stats.py --list          # 看哪些还没抄
+  python3 scripts/collect/log_stats.py --slug <目录> --reads ... --likes ...
+  python3 scripts/analyze/analyze_effect.py --since 2026-09   # 看聚合
+  ```
+  - **⛔ 微信数据接口不可用（2026-09-22 实测）**：`datacube/getarticlesummary`、`getusersummary`、`getusercumulate` 三个全返回 `48001 api unauthorized`。这是**账号类型不支持**，不是 token/IP 问题（同一 token 推草稿正常），本号为个人主体订阅号。**别再尝试用 API 拉阅读数据**，只能人工抄。
+  - 元数据（title/`title_type`/`bucket`/`pillar`）由脚本从 `metadata.json` 自动带出，人只填 6 个数字。
+  - **样本量门槛**：任何分组不足 **5 篇**时，分析脚本拒绝下结论、只显示原始值。从 2 篇数据里"发现规律"是按噪音调整策略，比没有数据更危险。降门槛用 `--min-sample`，但降门槛等于接受噪音。
+  - **三塔配比的分母只算已标 `pillar` 的篇目** —— 把未标的老文章算进分母会摊薄配比、让数字看着更接近目标，那是自欺。
+  - 评论巡查按四级判定（事实/逻辑/品牌/读者反驳）。
   **为什么必须做**：此前全项目 `阅读量|在看|read_num` grep = 0 命中，`data/analytics` 只有 5 月的 4 个文件 —— 三塔比例、标题首选 C 型、金句密度、字数区间**全部是没有反馈验证的先验假设**。没有这一步，整个工作流是开环系统。
+  **已知代价**：`title_type` 历史留痕率仅 8%（9 月起 13 篇只有 1 篇），所以"哪种标题类型有效"**得从 2026-09-22 之后重新积累样本**，短期无答案。这不是脚本的问题，是过去没留痕的必然代价。
 
 ---
 
@@ -447,21 +467,41 @@ content/YYYY-MM-DD-slug/
 
 **可选留痕字段**：`title_type`（A/B/C）、`selected_at`、`score`（四维评分）、`author`、`date`
 
+**存量回填字段**（2026-09-22 回填 9 月起 12 篇时新增，用于区分"决策值"与"事后推断值"）
+
+| 字段 | 含义 |
+|------|------|
+| `pillar_inferred: true` | 该 `pillar` 是**事后按内容推断**的，不是当时策划的决策。统计历史配比时应知道这一层 |
+| `published: true` | 存量已群发篇目。与 `status: final` 的区别是：`final` = 稿件定稿（新篇推送条件），`published` = 确实已经推出去过 |
+
+**为什么要分开记**：回填让 gate 基线干净了，但如果以后把推断值当成"当时的选题决策"来做趋势分析，
+结论就是假的。标记出来，统计时才有得选。
+
 **`status` 铁律**：`draft` 期间可迭代；推送前必须置 `final`。**未标 `final` 的目录推送脚本会拒绝** —— 这是为了消灭"取错版本"类事故（曾发生排版误用成员修改前的旧句）。
 
 **`research.md` 说明**：原契约列出但**至今 0 篇产出**，已从必选清单移除；如需素材调研，内容并入 `angle.md` 的"三级信源清单"板块。
 
 **其他目录约定**
+- `data/analytics/` —— **数据回流**：`articles.csv`（一篇文章一行，含阅读指标）+ `README.md`（含 48001 事实与样本门槛口径）。录入 `scripts/collect/log_stats.py`，分析 `scripts/analyze/analyze_effect.py`
 - `content/_archive/2026-05-scattered/` —— 早期散落稿件（2026-05 的 19 个根目录文件 + 1 张原始生成图）
 - `archive/` —— 废弃文档与历史残留（`工作流文档-v3.0.md`、嵌套 clone 残留、`scripts-legacy/` 老脚本）
 - `archive/scripts-legacy/` —— 被取代的老脚本（`wechat_push_v4.py` / `push_draft.py` / `publish.sh`）与调试残留（`draft_content_*.json`）
+- `archive/memory/` —— **超 30 天的日志**。维护规则：蒸馏进 `.workbuddy/memory/MEMORY.md` 后**转移**到这里（**不删除**，保留可回溯）；`.workbuddy/memory/` 只留近 30 天
 - `references/` —— **只放指针**（README + 说明）；外部样本原文含版权风险，**存仓库外**，路径见 `agent.md`
 - `outputs/` —— **停止新增**，产物统一进 `content/<slug>/`。已加入 `.gitignore`（原为未跟踪状态，一次 `git add .` 就会把 10.8MB 图片推进公开仓库）
 - 记忆档案：`archive/memory/`（>30 天日志蒸馏后转移）
 
 ---
 
-> 最后更新：2026-09-22 | 版本 **v2.4**
+> 最后更新：2026-09-22 | 版本 **v2.5**
+>
+> **v2.5 变更（闭环闭合）**
+> 1. §8 **Step 8 数据回流落为可执行流程**：新增 `scripts/collect/log_stats.py`（录入）+ `scripts/analyze/analyze_effect.py`（聚合）。并记入实测事实——微信 `datacube` 三接口对本号全部 `48001 api unauthorized`（个人主体订阅号不支持），**API 路线已封死，只能人工抄数**
+> 2. §8 确立**样本量门槛**：分组不足 5 篇时分析脚本拒绝下结论。从 2 篇数据里"发现规律"是按噪音调整策略，比没有数据更危险
+> 3. §6.1 新增**外部依赖指纹**检查：`check_prose.py` 在项目外、会被 skill 更新覆盖，规则被改松时 gate 会静默报全绿。现记录 sha256，漂移即报警
+> 4. §6.1 新增 `RETRO_SKIP`：`title ≤15 字` 对已定稿发布的老稿**直接 skip**（标题不可追改，硬报失败只会训练人无视红色）
+> 5. §9 新增 `pillar_inferred` / `published` 字段，区分「当时决策值」与「事后回填的推断值」——否则把推断值当决策做趋势分析，结论是假的
+> 6. §9 纳入 `data/analytics/` 目录约定
 >
 > **v2.4 变更（实测修正与去敏）**
 > 1. §2 / §6.1 / §6.2 **四桶字数口径统一为「纯汉字」**，桶3 由「含标点 4000-6000」改为「纯汉字 3300-4000」——原口径与桶1/2 区间重叠且不区分桶（实测桶3 纯汉字均值仅比桶1 长 7%）。附实测数据防回改

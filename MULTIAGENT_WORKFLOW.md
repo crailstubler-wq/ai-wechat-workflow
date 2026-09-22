@@ -90,6 +90,11 @@ AI 行业干了多年的老朋友，懂行但不端着，有观点但不强加�
 <粘贴 style-guide.md §3.5「去 AI 化 / 人味写作纪律」全节原文>
 <粘贴 style-guide.md §3.6「风格升级 v2」的「通用工艺层 5 项必做」原文>
 
+【桶位专属约束（按本次桶位二选一，勿漏）】
+- 桶1 → 必须有 **老兵视角闸**：至少一句「只有 AI 安全从业者会说的判断」，用顺接语（「从防守方角度看…」「我们做过加固的项目里，这一步最容易漏」），**禁翻案句**（见 style-guide §2 桶1）
+- 桶2 → 全篇「你」视角 + 三拍结构 + 金句须含具体物件（见 style-guide §2 桶2）
+⚠️ 这两条**不在**上面的通用粘贴块里，必须单独写进派单 prompt，否则 copywriter 拿不到。
+
 【第一性原理约束（硬规则）】
 1. 每条核心论断必须能追溯到一手信源或可验证事实；文末单列「信源」段
 2. 禁止用类比替代论证（偷懒）。生活化类比仅可用于「帮助理解」，且论证主体须在别处用事实完成
@@ -336,11 +341,14 @@ python3 scripts/review/run_gate.py content/<slug>
 | 脚本 | 用途 |
 |------|------|
 | `scripts/review/run_gate.py` ⭐ | **机检唯一入口**：跑完全部硬 gate 并落盘 `gate.log` / `gate_result.json`（§6 ①） |
-| `scripts/publish/wechat_push.py` ⭐ | 推送（自动追加名片、默认读 cover.png，**校验 gate.log + status:final**） |
+| `scripts/review/test_run_gate.py` | gate 自测：27 个负向用例，为每个 hard 项构造"只坏这一项"的稿件。**一个从未触发过的检查等于没有检查** |
+| `scripts/publish/wechat_push.py` ⭐ | 推送（自动追加名片、默认读 cover.png，**校验 gate.log + sha256 指纹 + status:final + 归属**） |
 | `scripts/publish/wechat_clear_drafts.py` | 清旧草稿防堆积 |
+| `scripts/collect/log_stats.py` | **数据回流录入**：元数据自动带出，只填 6 个阅读指标（微信 datacube 对本号 48001 无权限，只能人工抄） |
+| `scripts/analyze/analyze_effect.py` | **数据回流分析**：按 title_type / bucket / pillar 聚合 + 三塔配比。**分组不足 5 篇时拒绝下结论** |
 | `scripts/write/write_prompt.md` | 单 agent 时代的写作提示词基底，可复用骨架 |
 | `scripts/review/review_prompt.md` | 红队提示词基底，叠加 §5.2 五维对抗清单 |
-| `scripts/collect|analyze/` | 早期热点采集（最后产出 2026-05-21，**非活跃**，勿依赖） |
+| `scripts/collect|analyze/*.sh` | 早期热点采集（最后产出 2026-05-21，**非活跃**，勿依赖） |
 
 - copywriter 派发 prompt = `write_prompt.md` 骨架 + §4 第一性原理约束 + **从 `style-guide.md` 原文粘贴的规范**
 - 红队审查 = `review_prompt.md` 骨架 + §5.2 五维对抗清单
