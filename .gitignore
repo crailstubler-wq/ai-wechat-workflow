@@ -1,29 +1,33 @@
 # === 敏感凭证与动态令牌（绝不提交）===
-config/
+config/credentials.local.yaml
+config/.env.credentials.yaml
+config/private.local.json
 .workbuddy/
 .agents/
 .firecrawl/
 .learnings/
 
-# 含真实公众号 ID / appid / 出口 IP 的文件（public 仓库严禁泄露）
-# ⚠️ README.md 已于 2026-09-22 改为公开脱敏版（无 ID / 无凭据 / 无 IP），
-#    故从本清单移除；本地人用指南已并入 agent.md。改 README 前请先读 docs/README.md 的去敏要求。
+# 含真实公众号 ID / appid / 出口 IP 的本地文件（public 仓库严禁泄露）
 agent.md
 诊断报告-*.md
 修复报告-*.md
 SKILL_EVAL_kangarooking.md
-scripts/
 main.sh
 
 # 历史归档（含去敏前的旧文档与嵌套 clone 残留，整体不提交）
 archive/
 
-# 未发布内容 / 大体积生成物 / 缓存
+# 未发布/已发布本地稿件、原始信源缓存与大体积生成物
+articles/
 data/
 content/
+发布包/
 generated-images/
 output/
 outputs/
+*.mp4
+*.wav
+*.mp3
 
 # 历史卡片项目（非核心工作流，且可能含项目细节）
 social-card-*/
@@ -37,7 +41,7 @@ ai-wechat-workflow-sync/
 firecrawl_api_key
 skills/firecrawl-topic-discovery/config.json
 
-# === 通用凭据 / 环境（来自上游模板）===
+# === 通用凭据 / 环境 ===
 .env
 .env.*
 *.credentials.yaml

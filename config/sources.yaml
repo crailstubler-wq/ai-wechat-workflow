@@ -1,0 +1,125 @@
+# 自动选题雷达信源清单（AI 安全 / 网络安全 + AI 趋势 / 世界模型 一手源）
+# 运行：
+#   python3 scripts/radar.py --days 7 --top 6
+#   python3 scripts/radar.py --category security --days 7 --top 5
+#   python3 scripts/radar.py --category ai-trend --days 7 --top 5
+
+scoring:
+  # 命中高权重关键词加分，帮助过滤泛泛的新闻通稿
+  high_signal_keywords:
+    # AI 安全 / 网络安全
+    - "CVE-"
+    - "MCP"
+    - "Model Context Protocol"
+    - "prompt injection"
+    - "agent"
+    - "agentic"
+    - "RCE"
+    - "supply chain"
+    - "sandbox"
+    - "zero-day"
+    - "0-day"
+    - "jailbreak"
+    - "exfiltration"
+    - "OAuth"
+    - "backdoor"
+    - "exploit"
+    # AI 趋势 / 模型 / 世界模型
+    - "world model"
+    - "reasoning"
+    - "open-weight"
+    - "open source"
+    - "multimodal"
+    - "coding"
+    - "benchmark"
+    - "inference"
+    - "robotics"
+    - "embodied"
+    - "LLM"
+    - "Claude"
+    - "GPT"
+    - "Gemini"
+    - "DeepSeek"
+    - "Qwen"
+    - "世界模型"
+    - "漏洞"
+    - "供应链"
+    - "注入"
+  noise_keywords:
+    - "webinar"
+    - "sponsored"
+    - "podcast"
+    - "hiring"
+    - "press release"
+    - "award"
+    - "conference recap"
+    - "event recap"
+
+sources:
+  # --- 安全与攻防一手源 ---
+  - name: "CISA Known Exploited & Advisories"
+    url: "https://www.cisa.gov/cybersecurity-advisories/all.xml"
+    weight: 1.4
+    tier: "primary"
+    category: "security"
+
+  - name: "JFrog Security Research"
+    url: "https://jfrog.com/blog/feed/"
+    weight: 1.3
+    tier: "primary"
+    category: "security"
+
+  - name: "Trail of Bits Blog"
+    url: "https://blog.trailofbits.com/index.xml"
+    weight: 1.4
+    tier: "primary"
+    category: "security"
+
+  - name: "GitHub Security Lab"
+    url: "https://github.blog/security/feed/"
+    weight: 1.3
+    tier: "primary"
+    category: "security"
+
+  - name: "BleepingComputer"
+    url: "https://www.bleepingcomputer.com/feed/"
+    weight: 1.0
+    tier: "media"
+    category: "security"
+
+  - name: "The Hacker News"
+    url: "https://feeds.feedburner.com/TheHackersNews"
+    weight: 1.0
+    tier: "media"
+    category: "security"
+
+  # --- AI 趋势 / 模型发布 / 世界模型一手源 ---
+  - name: "OpenAI News"
+    url: "https://openai.com/news/rss.xml"
+    weight: 1.4
+    tier: "primary"
+    category: "ai-trend"
+
+  - name: "Google DeepMind Blog"
+    url: "https://deepmind.google/blog/rss.xml"
+    weight: 1.4
+    tier: "primary"
+    category: "ai-trend"
+
+  - name: "Hugging Face Blog"
+    url: "https://huggingface.co/blog/feed.xml"
+    weight: 1.3
+    tier: "primary"
+    category: "ai-trend"
+
+  - name: "Simon Willison (AI / Agents / Security)"
+    url: "https://simonwillison.net/atom/everything/"
+    weight: 1.3
+    tier: "primary"
+    category: "ai-trend"
+
+  - name: "MIT Technology Review · AI"
+    url: "https://www.technologyreview.com/topic/artificial-intelligence/feed"
+    weight: 1.1
+    tier: "media"
+    category: "ai-trend"

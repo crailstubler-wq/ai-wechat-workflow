@@ -1,0 +1,74 @@
+# 公众号 v2.0 品牌与视觉配置（唯一真源）
+# 所有排版样式、卡片文案与门禁阈值均从此处读取，不在脚本里硬编码。
+
+schema_version: "2.0"
+
+brand:
+  name: "六一的AI人生记录仪"
+  author: "六一的AI人生记录"
+  wechat_id: "<WECHAT_ID>"
+  # 微信原生可点击关注名片（填入你的真实公众号信息后，编译时直接插入 <mp-common-profile>）
+  profile_card:
+    enabled: true
+    data_id: "<DATA_ID>"
+    nickname: "六一的AI人生记录仪"
+    alias: "<WECHAT_ID>"
+    headimg: "<HEADIMG_URL>"
+    signature: "AI改变世界，从当下开始\n跟着六一一起学习和成长吧！"
+  tagline: "一个做了快十年 AI 安全的老朋友。用从业者的眼睛看 AI，用普通人的话说给从业者听。"
+  cadence: "每周四五篇，把 AI 圈的大事拆开，讲清它跟你有什么关系。"
+  domain: "AI安全/网络安全/Agent 攻防/AI趋势/世界模型"
+
+# 极简技术专栏风 Design Tokens（Stripe / 少数派美学：极克制、高留白、强层级）
+theme:
+  name: "minimal-tech-column-v2.1"
+  font_sans: "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif"
+  font_mono: "Menlo, Monaco, Consolas, 'Liberation Mono', monospace"
+  colors:
+    canvas: "#ffffff"
+    ink_primary: "#18181b"      # 正文深墨色（比纯黑柔和）
+    ink_heading: "#09090b"      # 标题深黑
+    ink_secondary: "#52525b"    # 辅助说明
+    ink_muted: "#71717a"        # 图注/信源/弱信息
+    accent: "#1d4ed8"           # 唯一品牌强调色：深钴蓝
+    accent_soft: "#eff6ff"      # 极浅蓝底（仅徽章用）
+    surface: "#f8fafc"          # 卡片极浅灰底
+    border: "#e2e8f0"           # 细分割线
+    code_bg: "#111827"          # 终端深色代码块底色（高对比黑底白字）
+    code_bar: "#1f2937"         # 代码块顶部标题栏
+    code_ink: "#f3f4f6"         # 代码块主文字
+    code_inline_bg: "#f1f5f9"   # 行内代码浅灰底
+    code_inline_ink: "#0f172a"  # 行内代码深字
+    alert_accent: "#b91c1c"     # 高危/警示左竖线（克制暗红）
+    alert_bg: "#fef2f2"         # 警示极浅底
+
+# 内容与门禁策略（Fail-Closed：只拦真事故，不搞倒逼注水的刚性禁区）
+rules:
+  title_max_chars: 22
+  digest_max_chars: 120
+  # 仅拦截“光杆指代”起手（前 5 字）
+  title_deixis_head: 5
+  title_deixis: ["它", "他", "她", "这", "那", "该", "此"]
+  # 栏目软区间（超标给 advisory 提醒，仅极端过短/过长 hard fail）
+  columns:
+    brief:      # 实战快评
+      label: "实战快评"
+      soft_min: 1000
+      soft_max: 2000
+      hard_min: 700
+      hard_max: 2600
+    deep:       # 深度拆解
+      label: "深度拆解"
+      soft_min: 2000
+      soft_max: 4200
+      hard_min: 1400
+      hard_max: 5500
+  # 去 AI 化阈值（硬停词零容忍；翻案句允许自然出现 <= 2 次，超频才拦）
+  max_pivot_sentences: 2
+  # 单段最大推荐纯汉字数（超过给出阅读疲劳提示，防手机端大段墙文字）
+  max_paragraph_chars: 180
+  # 封面图最小尺寸要求（16:9 生成，预览器自动校验 2.35:1 与 1:1 双安全区）
+  cover_min_width: 900
+  cover_min_height: 383
+  # 至少要求 1 条带 URL 的一手信源
+  min_primary_sources: 1
