@@ -1,25 +1,21 @@
-# references/ — 外部基准样本
+# references/ — External Benchmark Samples
 
-本目录存放**排版与文风对齐用的外部样本**。
+This directory tracks **external reference articles** used to calibrate layout rhythm and editorial restraint.
 
-## 存储纪律
+## Storage Policy
 
-外部样本多为第三方文章全文存档，**含版权风险，不进公开仓库**。
+Third-party full-text articles carry **copyright risk and must not be committed to this public repository**.
 
-- 仓库内**只保留指针**（本 README + `style-guide.md` 中的引用），不存原文
-- 原文存放在仓库外的本地目录，实际路径记录在 `agent.md`（该文件已 gitignore，含本地路径信息）
-- 新增外部样本前，先确认是否已公开可访问；即便可访问，全文存档仍应留在仓库外
+- Keep **pointers only** inside the repository (this README and references in `style-guide.md`).
+- Store raw copies outside the repository, recording local paths only in gitignored personal notes.
+- Even for publicly accessible URLs, keep full-text archives outside the repo.
 
-## 当前样本清单
+## Current Samples
 
-| 样本 | 用途 | 存档位置 |
-|------|------|---------|
-| MY战略《AI重塑安全公司的组织形式：FDE进阶》 | 桶4 深度研究体的结构与克制感基准（2026-09-04 用户指定风格源头） | 仓库外，路径见 `agent.md` |
+| Sample | Purpose | Location |
+| --- | --- | --- |
+| Industry deep-research essay (2026-09-04 benchmark) | Structural pacing and editorial restraint reference for deep research bucket | Stored outside repo (gitignored local path) |
 
-## 样本的使用方法
+## How to Use
 
-派单前必 Read 对齐。**对齐的是结构节奏与克制感，不是标点与人设**：
-
-- 样本里的双引号与中文冒号属**源文原样**，本号成稿一律改「」、去冒号（见 `style-guide.md` §3）
-- 样本的第三人称分析体归**桶4 风格签名**，硬塞桶1/桶2 会串味（见 §3.6 拆层）
-- 字数、文献条数按本号规范取，不照搬样本
+Align on **structure and tone restraint**, not verbatim punctuation or persona. Follow the active formatting spec in `AGENTS.md` and `docs/EDITORIAL_PLAYBOOK.md` (or legacy `style-guide.md` for historical buckets).

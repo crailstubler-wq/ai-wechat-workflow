@@ -1,94 +1,94 @@
-# 一线攻防实战 · 去 AI 化写作与红队审校手册
+# Editorial Playbook — De-AI-ified Writing & Red-Team Review
 
-> **核心判断**：AI 味不是靠“封杀冒号和双引号”去掉的。文章读起来像 AI，根因只有三个：**开头废话太多、全是抽象名词没证据、整篇没有实战立场。**
-
----
-
-## 一、让读者“一眼想读下去”的 4 条结构铁律
-
-### 1. 3 秒钩子起手（禁止宏观铺垫）
-- ❌ 禁写：“随着人工智能技术的飞速发展，AI Agent 正在重塑各行各业，但随之而来的安全问题也日益凸显……”
-- ✅ 正确：第一句话直接扔出**具体事故现场、真实漏洞号、攻击动作或离谱代价**。
-  > 例：“你只是在本地配置里加了 3 行 JSON，把一个远程 MCP 工具接进 AI 助手——结果还没等大模型吐出第一个字，攻击者已经拿到了你本机的 Shell 权限。”
-
-### 2. 开篇必须给 `:::tldr`（30 秒速览卡）
-- 用 3 条极短的 bullet 在 100 字内交代清楚：**① 发生了什么事 ② 谁会被打中 ③ 看完这篇你能带走什么**。
-- 目的：让赶时间的工程师/安全负责人 10 秒内决定值不值得读完，直接拉升阅读深度和转发率。
-
-### 3. 一线视角，证据贴脸（每 200 字至少 1 个硬锚点）
-- 硬锚点 = **CVE 编号 / 具体受影响版本号 / 代码字段名 / 攻击路径步骤 / 真实日志或配置片段 / 一手研究机构名**。
-- 凡是“可能造成严重后果”“行业普遍存在隐患”这类空话，必须替换成具体机制（例如“静态 API Key 明文躺在 `mcp.json` 里，且 STDIO 进程以当前登录用户权限启动”）。
-- 凡是复杂攻防链路或架构隔离，**不要用 500 字纯文字硬绕，直接画 1 张极简图形化 SVG 示意图**（少文字、2–6 字短标签、重图标/分流闸机/圆环仪表盘与血缘连线，禁堆砌长句文字墙，让手机端 2 秒扫懂；编译时自动转高清 PNG 嵌入正文）。
-
-### 4. 手机屏呼吸感与按题材选骨架（绝不硬套排查清单）
-- **每段手机不超过 4 行**（尽量控制在 60~140 字），关键结论独立成段加粗，让读者能“扫读”就看清整篇逻辑骨架。
-- **两套内容骨架按选题匹配（视觉 100% 统一，结尾各自自然收束）**：
-  - **骨架 A · 攻防实战 / 漏洞排查**：事故钩子 → `:::tldr`（30 秒速览）→ 攻击机制拆解（配链路图/终端代码块）→ 老防线为什么失灵 → **`:::checklist`（明天能照着执行的排查与防护动作）**。
-  - **骨架 B · 热点 AI 事件 / 趋势与世界模型解读**：反直觉细节钩子 →（1500 字内快评可省略 `:::tldr`）→ 一手事实还原 → 外行看热闹的点 vs 从业者看到的门道（配对比图/时间线/原理图）→ **`:::takeaways`（这件事跟你有什么关系 / 接下来盯什么，严禁硬塞排查清单）**。
+> **Core Thesis**: AI-sounding prose isn't fixed by banning colons or quotes. Articles feel AI-generated for three structural reasons: **slow macro openings, abstract nouns without evidence, and zero practitioner stance.**
 
 ---
 
-## 二、文章骨架约定（Markdown 语义块）
+## 1. Four Structural Rules for High-Retention Technical Writing
 
-编译器 `scripts/compile_wechat.py` 原生支持以下极简组件（`:::` 后均支持可选自定义居中标题），让逻辑视觉化且风格 100% 统一：
+### 1.1 Open With a 3-Second Hook (No Macro Warm-Up)
+- Avoid: "With the rapid development of artificial intelligence, AI agents are reshaping every industry, yet security challenges are also emerging..."
+- Do: Lead immediately with a **specific incident, CVE ID, attack action, or surprising cost**.
+  > Example: "You pasted three lines of JSON into a local config to connect a remote MCP tool—and before the model generated a single token, the attacker already had shell access."
+
+### 1.2 Start With `:::tldr` (30-Second Summary Card)
+- Use 3 tight bullets under ~100 characters to state: **(1) what happened, (2) who is affected, and (3) what the reader takes away**.
+- Helps busy engineers and security leaders decide in 10 seconds to read through.
+
+### 1.3 Ground Every ~200 Characters in a Hard Anchor
+- Hard anchors = **CVE IDs, exact affected versions, config keys, attack steps, log/JSON snippets, or named primary research teams**.
+- Replace vague warnings ("may cause severe impact") with exact mechanics (e.g., "a static API key sits plaintext in `mcp.json`, and the STDIO process runs as the current OS user").
+- For complex attack chains or isolation boundaries, **replace 500 words of dense prose with 1 minimal visual SVG schematic** (short labels, icons/gates/gauges, readable in 2 seconds on mobile).
+
+### 1.4 Mobile Breathing Room & Dual Skeletons
+- **Keep paragraphs to 4 lines or fewer on mobile** (~60–140 CJK characters). Isolate key takeaways in bold where readers scan.
+- **Match structure to topic** (identical visual styling, natural endings):
+  - **Skeleton A (Incidents / CVEs / hands-on security)**: Hook → `:::tldr` → Attack mechanics (diagram + dark code block) → Why old defenses failed → **`:::checklist` (actionable remediation steps)**.
+  - **Skeleton B (AI news / trends / model releases / world models)**: Counter-intuitive hook → optional `:::tldr` → Primary facts → Practitioner analysis (timeline / comparison schematic) → **`:::takeaways` (why it matters / signals to watch—never force a checklist)**.
+
+---
+
+## 2. Markdown Semantic Blocks
+
+`scripts/compile_wechat.py` natively compiles these minimal blocks (all support optional custom centered titles after `:::`):
 
 ```markdown
 :::tldr
-- **发生了什么**：一句话说清真实事件与影响范围
-- **为什么危险**：点透被打破的安全边界
-- **排查动作**：今天就能落地的自查项
+- **What happened**: One-line summary of the verified event and scope
+- **Why it matters**: The exact security boundary that broke
+- **What to do**: Immediate concrete check or takeaway
 :::
 
-## 第一章标题（编译器自动配 01 编号与钴蓝骨架线）
+## Section Title (compiler auto-adds 01 numbering & cobalt accent line)
 
-正文段落，短句锋利，穿插 `行内代码` 与 **核心结论加粗**。
+Short, sharp prose with `inline code` and **key claims in bold**.
 
 :::alert
-**事故现场 / 高危提示**：仅用于真正致命的坑或关键转折点，一篇最多 1~2 处，保持克制（可自定义标题如 `:::alert 关键转折点`）。
+**Critical caveat**: Use sparingly (1–2 per article max) for key traps or turning points.
 :::
 
-![图1：攻击链路或技术路线对比（说明文字简洁直接）](assets/fig1.png)
+![Fig 1: Attack chain or architecture comparison](assets/fig1.png)
 
-> 单句克制引用：用于定调的核心判断，不堆砌鸡汤。
+> Single concise quote anchoring the core judgment.
 
-<!-- 骨架 A（攻防实战）结尾用 checklist -->
+<!-- Skeleton A ending -->
 :::checklist
-- **第一步（具体动作）**：给出可直接执行的命令或配置项
-- **第二步（具体动作）**：给出可验证的判定标准
+- **Step 1 (Action)**: Exact command, version, or setting
+- **Step 2 (Verify)**: How to confirm mitigation worked
 :::
 
-<!-- 骨架 B（热点 AI 事件 / 趋势解读）结尾用 takeaways（支持自定义标题） -->
-:::takeaways 接下来盯这 3 个信号
-- **对开发者**：这件事真正改变的工作流或成本边界是什么
-- **对安全与工程团队**：未来 3~6 个月最先冒出来的新风险或机会
+<!-- Skeleton B ending (custom title supported) -->
+:::takeaways 3 Signals to Watch Next
+- **For developers**: What workflow or cost boundary actually shifted
+- **For security teams**: Which new risk or opportunity lands in 3–6 months
 :::
 
 ## 参考信源
-- [机构名：原始标题](https://...)
+- [Organization: Original Title](https://...)
 ```
 
 ---
 
-## 三、深度去 AI 化（已接入 `blader/humanizer` v4.0.0）
+## 3. Structural De-AI-ification (`blader/humanizer` v4.0.0)
 
-每篇成稿推送前，必须按 `~/.agents/skills/humanizer/SKILL.md` 执行结构级去 AI 化重写（不只删词，重点治结构病）：
+Before pushing, run a full structural rewrite following `~/.agents/skills/humanizer/SKILL.md`:
 
-1. **砍掉「不是 X 而是 Y」舞台腔（§1）**：直接陈述判断，不立靶子再推翻（除非读者真的普遍持有那个误解）。
-2. **砍掉「单行金句复读机」（§2）与「伪深刻警句」（§3）**：每段必须增加新事实或新后果，不写“这才是真正的赢家”“本质上是时间的博弈”类空壳总结。
-3. **砍掉「空气辩论」（§5）与「报幕式过渡」（§4/§25）**：删掉“看到这里可能有朋友会问…”“把下面两张表摆在一起你能瞬间明白…”等自问自答和文档自我解说。
-4. **收紧破折号（§8）与强制三段排比（§6）**：用句号、逗号、冒号把因果讲清楚，不拿 `——` 当万能胶水。
-5. **机检硬红线**：
-   - **零容忍套话**：`值得注意的是`、`需要指出的是`、`不可否认的是`、`从某种意义上说`、`总而言之`、`综上所述`、`由此可见`、`不难发现`、`毋庸置疑`、`赋能`、`抓手`、`闭环`、`组合拳`、`底层逻辑`、`顶层设计`、`认知跃迁`、`降本增效`、`技术底座`、`重塑行业格局`。
-   - **翻案句硬上限**：全文 `<= 2` 次（推荐尽量 `0` 次）。
+1. **Eliminate "not X but Y" pivots (§1)**: State claims directly unless refuting a belief readers genuinely hold.
+2. **Cut one-line slogan closers (§2) & faux-deep aphorisms (§3)**: Every sentence must add a new fact or consequence.
+3. **Cut imaginary reader Q&A (§5) & stagey transitions (§4 / §25)**: Delete self-referential lead-ins ("Now let's break this down...", "As the table below shows...").
+4. **Drop universal dashes (§8) & forced triads (§6)**: Use periods, commas, colons, or parentheses instead of `——` / `–`.
+5. **Automated Gate Hard Limits**:
+   - **Zero-tolerance clichés**: Blocked stock phrases are enforced strictly in `scripts/gate.py` (0 hits allowed).
+   - **Pivot sentence cap**: `<= 2` occurrences per article (target `0`).
 
 ---
 
-## 四、独立红队审校清单（`redteam_review.md`）
+## 4. Independent Red-Team Review (`redteam_review.md`)
 
-成稿后，必须以**“挑剔的资深安全工程师读者”**视角对照一手源审 5 件事，并记录到同目录 `redteam_review.md`：
+Audit every draft against `data/sources/` from the perspective of a skeptical senior security engineer and log findings in `redteam_review.md`:
 
-1. **10 秒划走测试**：标题 + 前两段够不够抓人？有没有像“报告/公文/百科”的拖沓感？
-2. **事实加码测试**：有没有把“未默认开启沙箱”写成“存在高危后门”？把“0.1.15 修复前受影响”写成“全版本沦陷”？版本号、CVE、发现机构是否与一手源 100% 一致？
-3. **逻辑跳跃测试**：从“发生了什么”到“机制原因”再到“怎么防”，因果链有没有断档？信息图和文字是否互为补充而不是重复念图？
-4. **废话与车轱辘测试**：删掉哪两段不影响任何信息量？直接删！
-5. **可执行性测试**：结尾 `checklist` 里的命令、版本号、策略名，明天上午安全团队能不能直接照着做？
+1. **10-Second Bounce Test**: Do the title and opening two paragraphs earn continued reading without textbook throat-clearing?
+2. **Inflation / Exaggeration Test**: Did any sentence turn "sandbox off by default" into "critical backdoor," or add multipliers not present in the primary source?
+3. **Logic Gap Test**: Are cause → mechanism → defense links tight, with diagrams complementing rather than repeating prose?
+4. **Filler Cut Test**: Which two paragraphs could be deleted without losing information? Cut them.
+5. **Actionability Test**: Can an engineer execute every command, version pin, and control listed in `:::checklist` tomorrow morning?

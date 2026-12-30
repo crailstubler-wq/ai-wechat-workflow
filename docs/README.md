@@ -1,64 +1,64 @@
-# docs/ — 文档地图与维护规则
+# docs/ — Documentation Map & Maintenance Rules
 
-> 本目录是**公开仓库的工作流与补充文档区**。核心原则：**单一事实源（SSOT），每份规则只存一处，其余只留指针。**
-
----
-
-## 一、权威源映射（要改规则改哪里）
-
-### v2.1 可运行工作台（当前生效主线）
-
-| 内容主题 | 权威源 |
-|---------|--------|
-| 持续更文总规约（人设、双骨架、杂志封面、极简示意图、防回归红线、科普视频规范） | **`AGENTS.md`** |
-| 4 步工作流命令、闸口验收与线上复盘防回归表 | 本目录 **`WORKFLOW.md`** |
-| 一线写作结构、组件语法、`blader/humanizer` 去 AI 化与红队清单 | 本目录 **`EDITORIAL_PLAYBOOK.md`** |
-| 品牌视觉 Token、字体、字数阈值与微信名片占位 | **`config/brand.yaml`** |
-| 编译、门禁、预览、制图、推送与自测实现 | **`scripts/*.py`**、`tests/test_pipeline.py` |
-| 配套科普视频参考模板 | **`templates/video/`** |
-
-### v8.0 历史方法论（保留归档，仅供查阅）
-
-| 内容主题 | 权威源 | 本目录是否有副本 |
-|---------|--------|----------------|
-| 早期写作范式 / 四类风格桶 / 排版铁律 / 八步流程 | **`style-guide.md`** | ❌ 已移除（原 06 / 01） |
-| 多 Agent 协作 / 派单模板 / 红队 / 中转铁律 | **`MULTIAGENT_WORKFLOW.md`** | ❌ 已移除（原 02） |
-| 文档审查方法论（ADLR） | **`ADLR_WORKFLOW_REVIEW.md`** | ❌ 已移除（原 04） |
-| 经验沉淀与参考学习法 | **`REFERENCE_LEARNING.md`** | ❌ 已移除（原 05） |
-| 专家团架构与实战案例 | 本目录 `01-expert-team-architecture.md` | ✅ 唯一源 |
-| 推送事故复盘 | 本目录 `02-push-incident-review-2026-08-18.md` | ✅ 唯一源 |
+> This directory holds operational guides and standalone topic docs for the public repository. Core principle: **Single Source of Truth (SSOT) — define each rule in one place and link to it elsewhere.**
 
 ---
 
-## 二、为什么本目录不再保留根目录文档副本
+## 1. Authority Map (Where to Edit Rules)
 
-2026-09-22 曾清理过 5 个根目录文档的副本（例如当时 `style-guide.md` 已升到四类风格桶，而副本还停在三类桶，造成公开仓库里出现互相矛盾的两套口径）。因此维护规则保持三条：
+### v2.1 Runnable Workbench (Active Mainline)
 
-1. **规格只存一处。** 要引用就写指针（如「见 `AGENTS.md` §2」或「见 `WORKFLOW.md`」），不要大段复制。
-2. **发现口径不一致，以权威源为准，并立即修正另一处。**
-3. **本目录只放独立主题文档，不增副本。**
+| Topic | Authority Source |
+| --- | --- |
+| Overall publishing spec (persona, dual skeletons, engraving covers, minimal diagrams, regression guardrails, video spec) | **`AGENTS.md`** |
+| 4-step workflow commands, human gates & production post-mortem table | **`docs/WORKFLOW.md`** |
+| Writing structure, semantic blocks, `blader/humanizer` checklist & red-team audit | **`docs/EDITORIAL_PLAYBOOK.md`** |
+| Visual design tokens, fonts, thresholds & profile card placeholders | **`config/brand.yaml`** |
+| Compiler, gate, preview, SVG renderer, push client & unit tests | **`scripts/*.py`**, `tests/test_pipeline.py` |
+| Companion explainer video templates | **`templates/video/`** |
+
+### v8.0 Legacy Methodology (Archived in Original Chinese)
+
+| Topic | Authority Source | Duplicate in `docs/`? |
+| --- | --- | --- |
+| Earlier writing buckets, layout rules & 8-step process | **`style-guide.md`** | Removed (previously 06 / 01) |
+| Multi-agent collaboration & dispatch templates | **`MULTIAGENT_WORKFLOW.md`** | Removed (previously 02) |
+| ADLR document-drift review methodology | **`ADLR_WORKFLOW_REVIEW.md`** | Removed (previously 04) |
+| Reference learning & feedback distillation | **`REFERENCE_LEARNING.md`** | Removed (previously 05) |
+| Expert team architecture case study | `docs/01-expert-team-architecture.md` | Single source |
+| Push incident post-mortem (2026-08-18) | `docs/02-push-incident-review-2026-08-18.md` | Single source |
 
 ---
 
-## 三、去敏要求
+## 2. Why Root Doc Duplicates Were Removed
 
-本仓库为公开仓库。新增或修改任何文档、配置或脚本前，确认**不含**：真实 API 凭据、公众号 AppID / 原始 ID、`data-id`、头像 URL、真实出口 IP（含 IP 段）、真实 `media_id`、本地绝对路径。
+On 2026-09-22, five duplicate copies in `docs/` were removed after drift occurred (the root `style-guide.md` had upgraded to four style buckets while its copy in `docs/` still listed three). Three rules prevent this from happening again:
 
-统一使用占位符：
+1. **One home per spec.** Link to the authority source (e.g., "see `AGENTS.md` §2") instead of copying rules.
+2. **Fix drift immediately.** When two documents disagree, treat the authority source as truth and patch the other right away.
+3. **Standalone topics only.** Do not add mirrors of root-level docs to `docs/`.
 
-| 占位符 | 含义 |
-|--------|------|
-| `<WECHAT_ID>` | 公众号微信号 / 原始 ID |
-| `<WECHAT_APPID>` | 公众号 AppID |
-| `<DATA_ID>` | 名片 `data-id` |
-| `<HEADIMG_URL>` | 名片头像 URL |
-| `<IP_CIDR>` / `<IP>` | 网络出口 IP 及其网段 |
-| `<MEDIA_ID>` | 草稿 `media_id` |
-| `<PROJECT_DIR>` | 本地项目工作目录 |
-| `<your-github-username>` | GitHub 用户名 |
+---
 
-> 提交前自检（在仓库根执行）：
+## 3. Sanitization Rules
+
+This is a **public repository**. Before committing any doc, config, or script, verify it contains **no** real API credentials, WeChat AppIDs, account IDs, `data-id` tokens, avatar URLs, real egress IPs, real `media_id` values, or local absolute paths.
+
+Use these standard placeholders:
+
+| Placeholder | Meaning |
+| --- | --- |
+| `<WECHAT_ID>` | Official Account handle / raw ID |
+| `<WECHAT_APPID>` | Official Account AppID |
+| `<DATA_ID>` | Profile card `data-id` |
+| `<HEADIMG_URL>` | Profile card avatar URL |
+| `<IP_CIDR>` / `<IP>` | Egress IP or CIDR block |
+| `<MEDIA_ID>` | Draft `media_id` |
+| `<PROJECT_DIR>` | Local project directory |
+| `<your-github-username>` | GitHub username |
+
+> Pre-commit leak check (run from repo root):
 > ```bash
 > grep -rEn "wx[0-9a-f]{16}|sk-[A-Za-z0-9]{20,}|/Users/|/home/" --exclude-dir=.git --exclude-dir=archive .
 > ```
-> ⚠️ 注意 macOS 自带 grep 是 BSD 版，**不支持 `\|` 做 BRE 或写法**，必须用 `-E`（扩展正则），否则会出现假阴性。
+> Note: macOS ships BSD `grep`, which requires `-E` for `|` alternation; omitting `-E` can produce false negatives.
